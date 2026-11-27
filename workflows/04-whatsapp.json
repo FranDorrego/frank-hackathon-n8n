@@ -1,0 +1,210 @@
+{
+  "name": "FH 04 - WhatsApp (inactive)",
+  "nodes": [
+    {
+      "name": "WhatsApp message in",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fh-whatsapp",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseData": "{\"ok\":true}"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Normalize WhatsApp payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "channel",
+              "name": "channel",
+              "value": "whatsapp",
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "name": "phone",
+              "value": "={{ $json.body?.from ?? $json.from ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "name": "text",
+              "value": "={{ $json.body?.body ?? $json.body?.text ?? $json.text ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "attachments",
+              "name": "attachments",
+              "value": "={{ $json.body?.attachments ?? $json.attachments ?? [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Forward to backend channel/in",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://frank.arducloud.com/api/internal/channel/in",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $json.channel, phone: $json.phone, text: $json.text, attachments: $json.attachments }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Build WhatsApp reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "to",
+              "name": "to",
+              "value": "={{ $('Normalize WhatsApp payload').item.json.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "reply",
+              "name": "reply",
+              "value": "={{ $json.reply ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "case_reference",
+              "name": "case_reference",
+              "value": "={{ $json.case_reference ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Send WhatsApp reply (provider not connected)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {},
+      "disabled": true
+    },
+    {
+      "name": "Sticky Note 0974bda1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "parameters": {
+        "content": "## FH 04 - WhatsApp (inactive)\nPrepared, NOT published: normalises a WhatsApp-style payload {from, body/text, attachments} to {channel:\"whatsapp\", phone, text, attachments}, forwards it to /api/internal/channel/in and builds {to, reply}.\nWhatsApp provider not connected: the last node is a disabled placeholder for the outbound send. All data is fictitious demo data.",
+        "color": 3,
+        "width": 1120,
+        "height": 224
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp message in": {
+      "main": [
+        [
+          {
+            "node": "Normalize WhatsApp payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize WhatsApp payload": {
+      "main": [
+        [
+          {
+            "node": "Forward to backend channel/in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forward to backend channel/in": {
+      "main": [
+        [
+          {
+            "node": "Build WhatsApp reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build WhatsApp reply": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp reply (provider not connected)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

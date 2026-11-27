@@ -1,0 +1,110 @@
+{
+  "name": "FH 01 - Channel in (generic)",
+  "nodes": [
+    {
+      "name": "Channel message in",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fh-channel-in",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Forward to backend channel/in",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://frank.arducloud.com/api/internal/channel/in",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $json.body?.channel ?? \"generic\", phone: $json.body?.phone ?? \"\", text: $json.body?.text ?? \"\", attachments: $json.body?.attachments ?? [] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Return backend reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        840,
+        300
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "name": "Sticky Note cffd1aac",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "parameters": {
+        "content": "## FH 01 - Channel in (generic)\nGeneric channel entry point: receives {channel, phone, text, attachments}, forwards it to the Django backend (/api/internal/channel/in) and returns {reply, events, case_reference}.\nAuth: Header Auth credential \"FH shared secret\" (X-FH-Secret). All data is fictitious demo data.",
+        "color": 5,
+        "width": 768,
+        "height": 224
+      }
+    }
+  ],
+  "connections": {
+    "Channel message in": {
+      "main": [
+        [
+          {
+            "node": "Forward to backend channel/in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forward to backend channel/in": {
+      "main": [
+        [
+          {
+            "node": "Return backend reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}

@@ -1,0 +1,278 @@
+{
+  "name": "FH 02 - Case created",
+  "nodes": [
+    {
+      "name": "Case event from backend",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fh-case-created",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {
+          "responseData": "{\"ok\":true}",
+          "responseCode": {
+            "values": {
+              "responseCode": 200
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Normalize case event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "event",
+              "name": "event",
+              "value": "={{ $json.body?.event ?? $json.event ?? \"case.created\" }}",
+              "type": "string"
+            },
+            {
+              "id": "case_id",
+              "name": "case_id",
+              "value": "={{ $json.body?.case_id ?? $json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "reference",
+              "name": "reference",
+              "value": "={{ $json.body?.reference ?? $json.reference ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "={{ $json.body?.status ?? $json.status ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "urgency",
+              "name": "urgency",
+              "value": "={{ $json.body?.urgency ?? $json.urgency ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "type",
+              "name": "type",
+              "value": "={{ $json.body?.type ?? $json.type ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "client_first_name",
+              "name": "client_first_name",
+              "value": "={{ $json.body?.client_first_name ?? $json.client_first_name ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "advisor_email",
+              "name": "advisor_email",
+              "value": "={{ $json.body?.advisor_email ?? $json.advisor_email ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "panel_url",
+              "name": "panel_url",
+              "value": "={{ $json.body?.panel_url ?? $json.panel_url ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "value": "={{ $json.body?.summary ?? $json.summary ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Build case RAG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://frank.arducloud.com/api/internal/cases/{{ $json.case_id }}/build-rag",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Mark case notified",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://frank.arducloud.com/api/internal/cases/{{ $('Normalize case event').item.json.case_id }}/notified",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "FH shared secret"
+        }
+      }
+    },
+    {
+      "name": "Notify advisor (email disabled)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "to",
+              "name": "to",
+              "value": "={{ $('Normalize case event').item.json.advisor_email }}",
+              "type": "string"
+            },
+            {
+              "id": "subject",
+              "name": "subject",
+              "value": "=[{{ $('Normalize case event').item.json.urgency }}] Case {{ $('Normalize case event').item.json.reference }} ({{ $('Normalize case event').item.json.event }})",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=Case {{ $('Normalize case event').item.json.reference }}\nUrgency: {{ $('Normalize case event').item.json.urgency }}\nSummary: {{ $('Normalize case event').item.json.summary }}\nOpen in panel: {{ $('Normalize case event').item.json.panel_url }}",
+              "type": "string"
+            },
+            {
+              "id": "rag_status",
+              "name": "rag_status",
+              "value": "={{ $('Build case RAG').item.json.rag_status ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "email_sent",
+              "name": "email_sent",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Sticky Note 5457de9e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "parameters": {
+        "content": "## FH 02 - Case created\nCalled by Django on case.created / case.escalated (answers 200 {ok:true} at once), then builds the case RAG, marks the case notified and prepares the advisor notification text.\nEmail sending was cut for time: the last node only builds the message (see FH 03). All data is fictitious demo data.",
+        "color": 5,
+        "width": 1120,
+        "height": 224
+      }
+    }
+  ],
+  "connections": {
+    "Case event from backend": {
+      "main": [
+        [
+          {
+            "node": "Normalize case event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize case event": {
+      "main": [
+        [
+          {
+            "node": "Build case RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build case RAG": {
+      "main": [
+        [
+          {
+            "node": "Mark case notified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark case notified": {
+      "main": [
+        [
+          {
+            "node": "Notify advisor (email disabled)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
