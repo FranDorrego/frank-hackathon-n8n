@@ -1,7 +1,9 @@
 {
+  "id": "8e3SsclnKthpwk1o",
   "name": "FH 04 - WhatsApp (inactive)",
   "nodes": [
     {
+      "id": "f12d2b97-044c-4f57-9316-e80017534f8b",
       "name": "WhatsApp message in",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
@@ -18,13 +20,16 @@
           "responseData": "{\"ok\":true}"
         }
       },
+      "webhookId": "f3677199-7c4b-4d8a-bc83-058e28d8968f",
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "6ac26ee9-1c46-4631-b3a3-f17d8071a750",
       "name": "Normalize WhatsApp payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -67,6 +72,7 @@
       }
     },
     {
+      "id": "cc1cce8b-2835-43b4-a71f-520fc2a28638",
       "name": "Forward to backend channel/in",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -88,11 +94,13 @@
       },
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "1636af3e-b38c-4326-97f3-cf5717db10ee",
       "name": "Build WhatsApp reply",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -129,6 +137,7 @@
       }
     },
     {
+      "id": "43f29a36-8cde-478b-8d7c-f93ffb5065cc",
       "name": "Send WhatsApp reply (provider not connected)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
@@ -140,6 +149,7 @@
       "disabled": true
     },
     {
+      "id": "7c14246f-bc35-462e-9a5c-76a9eaed376e",
       "name": "Sticky Note 0974bda1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -202,9 +212,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "availableInMCP": true
   },
-  "pinData": {},
-  "active": false,
-  "tags": []
+  "active_in_production": false
 }

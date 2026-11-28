@@ -1,7 +1,9 @@
 {
+  "id": "iRf94ziXSMIMAPBM",
   "name": "FH 02 - Case created",
   "nodes": [
     {
+      "id": "ab0553c2-6380-45ba-9ccd-d55ee678942d",
       "name": "Case event from backend",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
@@ -23,13 +25,16 @@
           }
         }
       },
+      "webhookId": "6a87f7f6-0d83-4b58-9659-936e46959fa2",
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "48af4a39-f6f0-491e-92d8-383309bec5f9",
       "name": "Normalize case event",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -108,6 +113,7 @@
       }
     },
     {
+      "id": "73c58dcc-686d-4287-89da-4624e22081b4",
       "name": "Build case RAG",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -129,11 +135,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "0cbb1403-1066-42a9-8a56-49400f10fb0f",
       "name": "Mark case notified",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -155,11 +163,13 @@
       "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "eeef4504-d828-4654-b060-02d2f9bc5aee",
       "name": "Notify advisor (email disabled)",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -208,6 +218,7 @@
       }
     },
     {
+      "id": "d9ab06dd-6517-4deb-a608-a19fdc6984d0",
       "name": "Sticky Note 5457de9e",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -270,9 +281,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "availableInMCP": true
   },
-  "pinData": {},
-  "active": false,
-  "tags": []
+  "active_in_production": true
 }

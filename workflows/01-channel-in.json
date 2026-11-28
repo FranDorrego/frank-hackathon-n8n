@@ -1,7 +1,9 @@
 {
+  "id": "50FmR9yiRxqg0vq7",
   "name": "FH 01 - Channel in (generic)",
   "nodes": [
     {
+      "id": "1e8c9e49-98cd-4d5f-b5c7-b0192a130d90",
       "name": "Channel message in",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
@@ -16,13 +18,16 @@
         "responseMode": "responseNode",
         "options": {}
       },
+      "webhookId": "7a8a3501-30bf-44e6-a5a9-d352845edfb6",
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "3c552ec3-c405-4e13-b521-14f7e2eeeca4",
       "name": "Forward to backend channel/in",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -44,11 +49,13 @@
       },
       "credentials": {
         "httpHeaderAuth": {
+          "id": "fhSharedSecret01",
           "name": "FH shared secret"
         }
       }
     },
     {
+      "id": "55976587-92c3-4e49-925c-d6e285fde354",
       "name": "Return backend reply",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -62,6 +69,7 @@
       }
     },
     {
+      "id": "b662a589-1726-413f-b600-bfc95ea52a3a",
       "name": "Sticky Note cffd1aac",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -102,9 +110,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "availableInMCP": true
   },
-  "pinData": {},
-  "active": false,
-  "tags": []
+  "active_in_production": true
 }

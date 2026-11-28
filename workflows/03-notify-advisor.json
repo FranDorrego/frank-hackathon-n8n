@@ -1,7 +1,9 @@
 {
+  "id": "vz156h6VTGWdH5XU",
   "name": "FH 03 - Notify advisor",
   "nodes": [
     {
+      "id": "a8192345-6bec-4b61-be60-f301b62f472d",
       "name": "When called by another workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
@@ -38,6 +40,7 @@
       }
     },
     {
+      "id": "9077bf76-197c-429b-ac1e-dfcda3e0ce6c",
       "name": "Build advisor message",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -74,6 +77,7 @@
       }
     },
     {
+      "id": "898278b4-f3d2-4020-bae8-429ee1d0953d",
       "name": "Send email to advisor (disabled, SMTP not configured)",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
@@ -90,9 +94,11 @@
         "text": "={{ $json.message }}",
         "options": {}
       },
-      "disabled": true
+      "disabled": true,
+      "webhookId": "b83e8087-9176-48a3-bfa6-3ce44ccde41a"
     },
     {
+      "id": "08aa8256-5260-4fd3-8088-5debd9bfb40c",
       "name": "Sticky Note 5f64c76f",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -133,9 +139,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "availableInMCP": true
   },
-  "pinData": {},
-  "active": false,
-  "tags": []
+  "active_in_production": true
 }
